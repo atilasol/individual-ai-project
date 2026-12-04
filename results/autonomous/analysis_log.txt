@@ -1,0 +1,241 @@
+
+==============================================================================
+0. LOAD RAW DATA
+==============================================================================
+Raw parquet: data/raw/hbs_expenditure.parquet
+Raw rows: 23,040  columns: ['location_code', 'location_name', 'period', '_d', 'hbs.expenditure_by_group', 'hbs.expenditure_gross', 'hbs.expenditure_net']
+location_code dtype: str (read as text to keep leading zeros)
+period dtype: str
+
+Residence values:
+residence
+روستایی    7680
+شهری       7680
+کل         7680
+
+Metadata key counts (1 key = aggregate total row; 3 keys = category row):
+n_meta_keys
+3    22080
+1      960
+
+Level values:
+level
+بخش COICOP        12480
+زیرگروه خوراکی     9600
+NaN                 960
+
+==============================================================================
+1. MATCH FOOD AND TOTAL ROWS
+==============================================================================
+Rows classified as total rows: 960
+Rows classified as top-level food rows: 960
+
+Total-row table rows: 960; gross non-null: 960; net non-null: 960
+Food-row table rows: 960; group value non-null: 960
+
+Duplicate total keys (location_code, period, residence): 0
+Duplicate food keys  (location_code, period, residence): 0
+Distinct total keys: 960
+Distinct food keys:  960
+
+Join result (food LEFT-outer totals, one_to_one):
+_merge
+both          960
+left_only       0
+right_only      0
+
+Rows where food-side and total-side province names disagree: 0
+Matched rows: 960
+
+Province rows: 930; national (IR) rows: 30
+Residence counts, province rows:
+residence
+روستایی    310
+شهری       310
+کل         310
+Province-years: 310 (expected 310)
+Provinces: 31 (expected 31)
+Years: ['1394', '1395', '1396', '1397', '1398', '1399', '1400', '1401', '1402', '1403']
+
+Province-years without exactly one urban and one rural row: 0
+Province-year coverage OK: exactly one urban + one rural row each, plus one combined (کل) row that is not used for the gap.
+
+==============================================================================
+1b. VALUE VALIDATION
+==============================================================================
+Missing food values among matched rows: 0
+Missing gross totals among matched rows: 0
+Nonpositive gross totals: 0
+Negative food values: 0
+Shares outside 0-100%: 0
+
+Share summary (all matched province + national rows, %):
+count    960.000000
+mean      30.819137
+std        7.019731
+min       14.625941
+25%       25.521559
+50%       30.051915
+75%       35.302545
+max       55.762074
+
+Groups where gross > net: 948 of 960 (published gross retained as the primary denominator; see denominator_check.md).
+
+Province rows before residence filter: 930; after keeping urban+rural only: 620 (dropped 310 combined-residence rows).
+
+Wrote data\derived\autonomous\provincial_food_shares.csv (620 rows)
+Wrote data\derived\autonomous\national_food_shares.csv (30 rows)
+
+==============================================================================
+2. ANNUAL PROVINCIAL GAPS (rural minus urban, percentage points)
+==============================================================================
+Province-year gap rows: 310
+Gap summary (pp):
+count    310.000000
+mean      10.956867
+std        3.588985
+min        0.909891
+25%        8.542473
+50%       11.376595
+75%       13.156427
+max       23.583737
+Wrote data\derived\autonomous\provincial_annual_gaps.csv (310 rows)
+
+==============================================================================
+3. THREE-YEAR WINDOW COMPARISON (1394-1396 vs 1401-1403)
+==============================================================================
+Early window 1394-1396: rows in window = 93; provinces = 31; years per province = [3]
+Late window 1401-1403: rows in window = 93; provinces = 31; years per province = [3]
+Provinces in early window: 31; in late window: 31
+Province rows after early-late merge: 31 (expected 31)
+
+Cross-check of window means (independent groupby): max abs diff = 0.000e+00 pp
+
+Wrote results\autonomous\province_changes.csv (31 rows)
+location_code      location_name  early_gap_pp  late_gap_pp  change_pp direction  rural_share_pct_early  urban_share_pct_early  rural_share_pct_late  urban_share_pct_late  n_years_early  n_years_late
+           00              مرکزی     11.168647    10.928034  -0.240613  narrowed              36.671528              25.502881             38.862569             27.934535              3             3
+           01              گیلان     12.323574     7.261375  -5.062200  narrowed              31.832695              19.509121             31.807104             24.545730              3             3
+           02           مازندران      8.056527     7.685057  -0.371470  narrowed              32.173325              24.116798             33.463885             25.778828              3             3
+           03     آذربایجان شرقی     12.708700    13.413053   0.704354   widened              35.408575              22.699875             39.510410             26.097357              3             3
+           04     آذربایجان غربی     13.137765    12.449585  -0.688180  narrowed              39.110949              25.973184             40.408157             27.958573              3             3
+           05           کرمانشاه     11.264644    13.629189   2.364545   widened              36.334029              25.069385             44.802142             31.172953              3             3
+           06            خوزستان     12.976964    13.353032   0.376068   widened              39.643651              26.666687             46.306613             32.953581              3             3
+           07               فارس     14.081890    13.102435  -0.979455  narrowed              35.293515              21.211625             34.437033             21.334598              3             3
+           08              کرمان     12.400612     8.201437  -4.199174  narrowed              37.920786              25.520174             40.468658             32.267221              3             3
+           09        خراسان رضوئ     17.230009     9.803970  -7.426039  narrowed              42.056492              24.826483             38.214384             28.410414              3             3
+           10             اصفهان      8.308637     7.374360  -0.934277  narrowed              28.513259              20.204622             29.793841             22.419481              3             3
+           11   سیستان وبلوچستان     17.245299    21.901836   4.656536   widened              51.296289              34.050990             52.052806             30.150970              3             3
+           12            کردستان     12.364023    11.868643  -0.495381  narrowed              42.490749              30.126726             44.229451             32.360809              3             3
+           13              همدان     13.171405    12.377476  -0.793929  narrowed              36.460285              23.288880             32.972732             20.595256              3             3
+           14  چهارمحال وبختیاری      6.620424     8.767392   2.146968   widened              35.024103              28.403679             40.607754             31.840363              3             3
+           15             لرستان     11.686267    14.124936   2.438669   widened              39.265432              27.579165             44.858025             30.733089              3             3
+           16              ایلام     11.680555    13.348004   1.667449   widened              40.615559              28.935004             52.973137             39.625133              3             3
+           17 کهگیلویه وبویراحمد     10.808757     9.854386  -0.954370  narrowed              39.765387              28.956631             35.812216             25.957830              3             3
+           18              بوشهر      6.759446     3.511173  -3.248273  narrowed              33.138202              26.378756             33.296731             29.785559              3             3
+           19              زنجان     10.339524    11.956920   1.617396   widened              34.586516              24.246992             33.386704             21.429784              3             3
+           20              سمنان     10.557331     9.375140  -1.182190  narrowed              36.651131              26.093800             40.100257             30.725117              3             3
+           21                یزد      1.593486     4.708363   3.114877   widened              27.874377              26.280891             29.190169             24.481807              3             3
+           22            هرمزگان     15.391382     4.111106 -11.280277  narrowed              36.490298              21.098915             38.110958             33.999853              3             3
+           23              تهران      7.815474    12.130668   4.315193   widened              24.642649              16.827175             29.220610             17.089943              3             3
+           24             اردبیل     13.506150    13.142511  -0.363639  narrowed              41.221623              27.715474             38.828284             25.685774              3             3
+           25                 قم     13.105846    11.736295  -1.369551  narrowed              34.048886              20.943040             36.819426             25.083131              3             3
+           26              قزوین      9.512796    12.289164   2.776368   widened              35.654163              26.141367             35.723977             23.434813              3             3
+           27             گلستان     10.039315     8.772436  -1.266879  narrowed              32.664679              22.625364             33.774239             25.001803              3             3
+           28       خراسان شمالی     13.604926    11.972727  -1.632199  narrowed              37.890740              24.285814             39.730305             27.757578              3             3
+           29       خراسان جنوبی     12.223795    14.225510   2.001715   widened              41.611307              29.387512             46.040611             31.815101              3             3
+           30              البرز      5.229146     5.016890  -0.212255  narrowed              26.929915              21.700769             26.299630             21.282740              3             3
+
+==============================================================================
+3b. PRIMARY AGGREGATE SUMMARY
+==============================================================================
+comparison                            three_year_windows_1394_1396_vs_1401_1403
+provinces                                                                    31
+widened                                                                      12
+narrowed                                                                     19
+unchanged                                                                     0
+median_change_pp                                                       -0.37147
+q1_change_pp                                                          -1.224535
+q3_change_pp                                                           1.834582
+iqr_change_pp                                                          3.059117
+min_change_pp                                                        -11.280277
+max_change_pp                                                          4.656536
+mean_change_pp                                                        -0.468394
+majority_threshold                                                           16
+majority_widening_supported                                               False
+quantile_method              linear (Hyndman-Fan type 7, numpy method='linear')
+zero_counts_as                                             separate (unchanged)
+
+Province count (all): 31
+Widened: 12, narrowed: 19, unchanged: 0
+Median change: -0.371470 pp; IQR: [-1.224535, 1.834582] pp
+Majority (>= 16 of 31 widened): NOT SUPPORTED
+
+==============================================================================
+3c. ANNUAL PROVINCIAL SUMMARY
+==============================================================================
+ year  provinces  q1_gap_pp  median_gap_pp  q3_gap_pp  iqr_gap_pp
+ 1394         31  10.536272      12.329216  13.452893    2.916621
+ 1395         31   8.987997      11.609803  13.731591    4.743594
+ 1396         31   9.092058      10.606194  12.902882    3.810825
+ 1397         31   9.181963      11.490499  13.104217    3.922254
+ 1398         31   9.112102      11.072327  13.298991    4.186889
+ 1399         31   8.075629      10.302158  12.437156    4.361526
+ 1400         31   8.442436      11.199786  12.694281    4.251845
+ 1401         31   8.968675      11.061137  13.387596    4.418921
+ 1402         31   7.964840      11.337575  13.356828    5.391988
+ 1403         31   8.022506      11.296858  12.658435    4.635929
+
+Wrote results\autonomous\annual_median_gap_iqr.png
+
+==============================================================================
+3d. NATIONAL CONTEXT SERIES (published country aggregate)
+==============================================================================
+ year    gap_pp  rural_share_pct  urban_share_pct
+ 1394 14.987505        37.016236        22.028731
+ 1395 14.326409        35.941070        21.614661
+ 1396 13.485655        34.873104        21.387449
+ 1397 13.017292        34.788504        21.771211
+ 1398 14.038124        36.658781        22.620657
+ 1399 13.374310        37.615704        24.241394
+ 1400 12.826302        37.644564        24.818262
+ 1401 13.542417        39.135578        25.593161
+ 1402 14.023327        36.990444        22.967117
+ 1403 13.506110        35.242063        21.735952
+
+Wrote results\autonomous\national_context.csv
+National series is reported only as context; it is not part of the 31-province test.
+
+==============================================================================
+4. SINGLE-YEAR ENDPOINT SENSITIVITY (1394 vs 1403)
+==============================================================================
+Endpoint 1394 rows: 31; endpoint 1403 rows: 31
+
+Wrote results\autonomous\endpoint_province_changes.csv (31 rows)
+
+comparison                                   single_year_endpoints_1394_vs_1403
+provinces                                                                    31
+widened                                                                      12
+narrowed                                                                     19
+unchanged                                                                     0
+median_change_pp                                                      -0.743925
+q1_change_pp                                                          -2.451407
+q3_change_pp                                                           0.937237
+iqr_change_pp                                                          3.388644
+min_change_pp                                                        -13.385697
+max_change_pp                                                          6.524261
+mean_change_pp                                                        -1.233227
+majority_threshold                                                           16
+majority_widening_supported                                               False
+quantile_method              linear (Hyndman-Fan type 7, numpy method='linear')
+zero_counts_as                                             separate (unchanged)
+
+Widened: 12, narrowed: 19, unchanged: 0
+Median change: -0.743925 pp; IQR: [-2.451407, 0.937237] pp
+
+Direction agreement between primary and endpoint comparison: 23 of 31 provinces
+
+Net-denominator sensitivity: SKIPPED. The file supplies only the gross-compatible food line; dividing it by net total expenditure would mix definitions (see denominator_check.md). The gross denominator is kept for both comparisons.
+
+==============================================================================
+5. WRITE CHOICES, ISSUES AND LOG
+==============================================================================

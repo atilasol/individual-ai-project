@@ -1,0 +1,2 @@
+comparison,provinces,widened,narrowed,unchanged,median_change_pp,q1_change_pp,q3_change_pp,iqr_change_pp,min_change_pp,max_change_pp,mean_change_pp,majority_threshold,majority_widening_supported,quantile_method,zero_counts_as
+three_year_windows_1394_1396_vs_1401_1403,31,12,19,0,-0.371470250066273,-1.224534681396558,1.8345818619265772,3.0591165433231353,-11.280276626675581,4.6565364417664625,-0.46839399121939373,16,False,"linear (Hyndman-Fan type 7, numpy method='linear')",separate (unchanged)

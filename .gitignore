@@ -1,0 +1,14 @@
+# Raw data, generated files, and local course material
+/data/raw/
+/data/derived/*
+!/data/derived/.gitkeep
+/Individual-AI-Project-Brief 1.pdf
+
+# Local secrets and Python files
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/

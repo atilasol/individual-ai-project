@@ -1,0 +1,39 @@
+negative_pair / guided: exit 1
+  ValueError: Gross totals must be positive
+negative_pair / autonomous: exit 0
+  Nonpositive gross totals: 1
+  Negative food values: 1
+  Province-year gap rows: 310
+  DONE.
+  Saved provincial annual summary years: ['1394', '1395', '1396', '1397', '1398', '1399', '1400', '1401', '1402', '1403']
+
+missing_middle_year / guided: exit 1
+  ValueError: Unexpected location, year or residence coverage
+missing_middle_year / autonomous: exit 0
+  Nonpositive gross totals: 0
+  Negative food values: 0
+  Province-year gap rows: 279
+  DONE.
+  Saved provincial annual summary years: ['1394', '1395', '1396', '1397', '1398', '1400', '1401', '1402', '1403']
+
+unpadded_province_ids / guided: exit 1
+  ValueError: Unexpected location, year or residence coverage
+unpadded_province_ids / autonomous: exit 0
+  Nonpositive gross totals: 0
+  Negative food values: 0
+  Province-year gap rows: 310
+  DONE.
+  Saved provincial annual summary years: ['1394', '1395', '1396', '1397', '1398', '1399', '1400', '1401', '1402', '1403']
+  Code 0 written: True ; expected code 00 written: False
+
+one_missing_gross / guided: exit 1
+  ValueError: Missing or non-finite amounts
+one_missing_gross / autonomous: exit 1
+  Nonpositive gross totals: 0
+  Negative food values: 0
+  FATAL: missing urban or rural share after pivoting.
+
+comparison_report_only: deliberate 1 pp difference
+example.csv: 1 matched keys
+  change_pp: largest absolute difference 1
+  Comparison returned normally after reporting the difference.

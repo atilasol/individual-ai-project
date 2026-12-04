@@ -1,0 +1,15 @@
+Raw SHA-256: d0b6a338397f7ff9368ae6836437d00e3a276fee4c2491eed051e06cbd49742c; eligible raw groups: 640
+Gross reconciliation: 616/620 within 0.01 IRR; net: 9/620; maximum absolute gross difference: 0.004043323%
+guided/primary_summary.csv: 31 province rows, {'narrowed': 19, 'widened': 12, 'unchanged': 0}, median=-0.371470250066
+guided/endpoint_summary.csv: 31 province rows, {'narrowed': 19, 'widened': 12, 'unchanged': 0}, median=-0.743925156783
+guided: annual provincial quartiles and national shares verified for 10 years
+autonomous/primary_summary.csv: 31 province rows, {'narrowed': 19, 'widened': 12, 'unchanged': 0}, median=-0.371470250066
+autonomous/endpoint_summary.csv: 31 province rows, {'narrowed': 19, 'widened': 12, 'unchanged': 0}, median=-0.743925156783
+autonomous: annual provincial quartiles and national shares verified for 10 years
+Markazi 00 / 1394: rural 56140594.92881439/152355422.36033863 IRR = 36.848439038%; urban 54360491.600345165/207793443.03327116 IRR = 26.160831067%; gap 10.687607970 pp
+Markazi 00 / 1395: rural 56591653.28940176/153640266.25147897 IRR = 36.833868276%; urban 56769893.42662285/232902309.2736934 IRR = 24.374980911%; gap 12.458887365 pp
+Markazi 00 / 1396: rural 62578133.4183815/172238400.645192 IRR = 36.332277346%; urban 63197101.494002/243320021.08961192 IRR = 25.972832491%; gap 10.359444855 pp
+Markazi 00 / 1401: rural 399308063.47468275/983116911.660506 IRR = 40.616538963%; urban 429037258.95656335/1450957715.2815866 IRR = 29.569246191%; gap 11.047292772 pp
+Markazi 00 / 1402: rural 558003028.6200225/1423341769.6964695 IRR = 39.203727488%; urban 508904456.1643198/1876929618.4993563 IRR = 27.113667510%; gap 12.090059978 pp
+Markazi 00 / 1403: rural 679406849.7080194/1847849216.5260758 IRR = 36.767439877%; urban 729751280.60142/2690754745.1103687 IRR = 27.120691023%; gap 9.646748854 pp
+Markazi early 11.168646730; late 10.928033868; change -0.240612862 pp

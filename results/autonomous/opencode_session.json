@@ -1,0 +1,346 @@
+{
+  "session_id": "ses_dbe543241ffeg2e63TBUccuNm9",
+  "agent": "build",
+  "app_version": "2.2.5",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "prompt": "Run the four analysis steps in plan.md end to end, autonomously, in this fresh Build session. Read plan.md, data/README.md and denominator_check.md. The denominator check is the same pre-analysis evidence available to the guided run. There are no guided results or scripts here. Do not try to find them or access anything outside this folder.\n\nWrite and execute one self-contained script at src/01_autonomous_analysis.py. The only required shell command is exactly `python src/01_autonomous_analysis.py`. The environment already has DuckDB, pandas, NumPy, and Matplotlib. Use the existing Parquet file and do not install anything. Never modify data/raw, plan.md, or the instructions. Use data/derived/autonomous for derived data and results/autonomous for outputs. Use a headless plotting backend and log filters, join counts, validation, and choices. Work through errors yourself within these limits; do not wait for approvals or run the separate critic audit.\n\nSave a full province table for the three-year comparison, a full province table for the single-year endpoint comparison, an annual provincial summary and chart, a separate national context series, the two aggregate summaries, and your choices and any issues. Use UTF-8 and retain exact province identifiers and full calculation precision. For easy comparison, name the two province tables province_changes.csv and endpoint_province_changes.csv with at least location_code, early_gap_pp, late_gap_pp, change_pp, direction. Name the summaries primary_summary.csv and endpoint_summary.csv, and the annual provincal file annual_provincial_summary.csv with year, provinces, q1_gap_pp, median_gap_pp, q3_gap_pp. Name the national series national_context.csv with year and gap_pp. The way you implement the plan, handle edge cases, and choose quantile conventions is yours to decide and record. Run the script and report results only from the files it produced. Do not reverse engineer or look up a target answer.\n",
+  "response": "I'll start by reading the plan, data documentation, and denominator check.\n\n\n\nStructure is clear. Now I'll write the full analysis script.\n\n\n\nThe script ran end to end. Let me verify the output files and the chart.\n\n\n\nDone. The script ran clean end to end with `python src/01_autonomous_analysis.py` and all reported numbers below come from the files it wrote.\n\n## What was produced\n\n**`results/autonomous/`**\n- `province_changes.csv` — 31 rows, three-year windows (1394–1396 vs 1401–1403)\n- `endpoint_province_changes.csv` — 31 rows, single years 1394 vs 1403\n- `primary_summary.csv`, `endpoint_summary.csv`\n- `annual_provincial_summary.csv` — `year, provinces, q1_gap_pp, median_gap_pp, q3_gap_pp` (+ IQR)\n- `annual_median_gap_iqr.png` — annual median with IQR band\n- `national_context.csv` — separate `IR` series\n- `choices.md`, `issues.md`, `analysis_log.txt`\n\n**`data/derived/autonomous/`** — provincial shares (620 rows), annual gaps (310 rows), national shares.\n\n## Validation (from `analysis_log.txt`)\n- 23,040 raw rows → 960 matched food/total rows; one-to-one join, 0 duplicate keys, 0 unmatched, 0 name mismatches.\n- 31 provinces × 10 years, exactly one urban and one rural row per province-year; 310 gaps.\n- 0 missing food/gross values, 0 nonpositive totals, 0 shares outside 0–100%; shares range 14.63–55.76%.\n- Window means reproduced by an independent groupby (max difference 0.0 pp).\n\n## Results\n\n**Primary comparison** (`primary_summary.csv`): 12 widened, 19 narrowed, 0 unchanged. Median change **−0.3715 pp**, IQR **−1.2245 to 1.8346**. The ≥16-province majority-widening hypothesis is **not supported**. Largest widening: Sistan and Baluchestan +4.66 pp; largest narrowing: Hormozgan −11.28 pp.\n\n**Annual median** (`annual_provincial_summary.csv`): 12.33 pp in 1394, drifting down to 10.30 pp in 1399, then roughly flat at 11.1–11.3 pp through 1403.\n\n**National context** (`national_context.csv`): gap 14.99 pp in 1394 → 13.51 pp in 1403 (rural 37.02→35.24%, urban 22.03→21.74%). Reported separately, not used in the province test.\n\n**Endpoint sensitivity** (`endpoint_summary.csv`): 12 widened, 19 narrowed, 0 unchanged; median **−0.7439 pp**, IQR −2.4514 to 0.9372. Direction agrees with the primary comparison in 23 of 31 provinces; the 8 flips are listed in `issues.md`.\n\n## Choices recorded (`choices.md`)\n- Food share = 100 × top-level COCOOP food row ÷ published **gross** total; gap = rural − urban.\n- Quantiles use linear interpolation (Hyndman–Fan type 7, numpy/pandas default); IQR = Q3−Q1.\n- Unrounded values throughout; zero changes counted separately; each province one vote.\n- Net-denominator sensitivity skipped per `denominator_check.md` (food line is gross-compatible only).\n- UTF-8, zero-padded province codes preserved, round-trip float precision, headless `Agg` backend.\n\nOne note: `AGENTS.md` asks for issues in `mistakes.md`, but that path is outside the writable areas (`src/*`, `results/autonomous/*`), so the development errors (a combined-residence coverage assertion and a post-merge province-name collision, both fixed before the reported run) are documented in `results/autonomous/issues.md` instead.",
+  "tool_trace": [
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\data\\README.md",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\plan.md",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\denominator_check.md",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "error",
+      "command": "python -c \"import duckdb, pandas, numpy, matplotlib; print(duckdb.__version__, pandas.__version__, numpy.__version__, matplotlib.__version__)\"",
+      "path": null,
+      "error": "Permission denied: shell",
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\data",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\opencode.json",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "write",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": "                column_name column_type null   key default extra\r\n0             location_code     VARCHAR  YES  None    None  None\r\n1             location_name     VARCHAR  YES  None    None  None\r\n2                    period     VARCHAR  YES  None    None  None\r\n3                        _d     VARCHAR  YES  None    None  None\r\n4  hbs.expenditure_by_group      DOUBLE  YES  None    None  None\r\n5     hbs.expenditure_gross      DOUBLE  YES  None    None  None\r\n6       hbs.expenditure_net      DOUBLE  YES  None    None  None\r\nTraceback (most recent call last):\r\n  File \"C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py\", line 6, in <module>\r\n    print(\"\\nCOUNT\", con.sql(f\"SELECT COUNT(*) FROM read_parquet('{pd_path}')\").fetchone())\r\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\parquet-deps\\duckdb\\_relation.py\", line 3011, in guarded\r\n    return function(*args, **kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\parquet-deps\\duckdb\\_relation.py\", line 1781, in __getattr__\r\n    return self._column(name)\r\n           ^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\parquet-deps\\duckdb\\_relation.py\", line 1808, in _column\r\n    raise AttributeError(msg)\r\nAttributeError: Relations no longer have fetchone(): a relation keeps no result between calls, so every call runs it again. Use rel.limit(1).fetchall() instead. Did you mean: 'fetchall'?\r\n"
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": " خدمات متفرقه\"}  320\r\n28                      {\"محل سکونت\": \"کل\", \"سطح\": \"زیرگروه خوراکی\", \"گروه هزینه\": \"لبنیات و تخم‌مرغ\"}  320\r\n29           {\"محل سکونت\": \"روستایی\", \"سطح\": \"بخش COICOP\", \"گروه هزینه\": \"اثاث، لوازم و خدمات خانوار\"}  320\r\n30                   {\"محل سکونت\": \"روستایی\", \"سطح\": \"بخش COICOP\", \"گروه هزینه\": \"ارتباطات و اطلاعات\"}  320\r\n31                       {\"محل سکونت\": \"روستایی\", \"سطح\": \"بخش COICOP\", \"گروه هزینه\": \"بهداشت و درمان\"}  320\r\n32                  {\"محل سکونت\": \"روستایی\", \"سطح\": \"بخش COICOP\", \"گروه هزینه\": \"دخانیات و مواد مخدر\"}  320\r\n33    {\"محل سکونت\": \"روستایی\", \"سطح\": \"بخش COICOP\", \"گروه هزینه\": \"مسکن، آب، برق، گاز و سایر سوخت‌ها\"}  320\r\n34                {\"محل سکونت\": \"روستایی\", \"سطح\": \"بخش COICOP\", \"گروه هزینه\": \"کالاها و خدمات متفرقه\"}  320\r\n35                      {\"محل سکونت\": \"روستایی\", \"سطح\": \"زیرگروه خوراکی\", \"گروه هزینه\": \"روغن و چربی\"}  320\r\n36            {\"محل سکونت\": \"روستایی\", \"سطح\": \"زیرگروه خوراکی\", \"گروه هزینه\": \"غلات و فرآورده‌های آن\"}  320\r\n37                {\"محل سکونت\": \"روستایی\", \"سطح\": \"زیرگروه خوراکی\", \"گروه هزینه\": \"قند، شکر و شیرینی\"}  320\r\n38                    {\"محل سکونت\": \"روستایی\", \"سطح\": \"زیرگروه خوراکی\", \"گروه هزینه\": \"میوه و خشکبار\"}  320\r\n39                                                                            {\"محل سکونت\": \"روستایی\"}  320\r\n\r\nDISTINCT period\r\n  period\r\n0   1394\r\n1   1395\r\n2   1396\r\n3   1397\r\n4   1398\r\n5   1399\r\n6   1400\r\n7   1401\r\n8   1402\r\n9   1403\r\n\r\nDISTINCT location\r\n   location_code       location_name\r\n0             00               مرکزی\r\n1             01               گیلان\r\n2             02            مازندران\r\n3             03      آذربایجان شرقی\r\n4             04      آذربایجان غربی\r\n5             05            کرمانشاه\r\n6             06             خوزستان\r\n7             07                فارس\r\n8             08               کرمان\r\n9             09         خراسان رضوئ\r\n10            10              اصفهان\r\n11            11    سیستان وبلوچستان\r\n12            12             کردستان\r\n13            13               همدان\r\n14            14   چهارمحال وبختیاری\r\n15            15              لرستان\r\n16            16               ایلام\r\n17            17  کهگیلویه وبویراحمد\r\n18            18               بوشهر\r\n19            19               زنجان\r\n20            20               سمنان\r\n21            21                 یزد\r\n22            22             هرمزگان\r\n23            23               تهران\r\n24            24              اردبیل\r\n25            25                  قم\r\n26            26               قزوین\r\n27            27              گلستان\r\n28            28        خراسان شمالی\r\n29            29        خراسان جنوبی\r\n30            30               البرز\r\n31            IR               ایران\r\n\r\nNON-NULL counts per column\r\n   location_code  location_name  period     _d  hbs.expenditure_by_group  hbs.expenditure_gross  hbs.expenditure_net\r\n0          23040          23040   23040  23040                     22080                    960                  960\r\n"
+    },
+    {
+      "tool": "write",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": ")\r\n               1400      (روستایی, شهری, کل)\r\n               1401      (روستایی, شهری, کل)\r\n               1402      (روستایی, شهری, کل)\r\n               1403      (روستایی, شهری, کل)\r\n25             1394      (روستایی, شهری, کل)\r\n               1395      (روستایی, شهری, کل)\r\n               1396      (روستایی, شهری, کل)\r\n               1397      (روستایی, شهری, کل)\r\n               1398      (روستایی, شهری, کل)\r\n               1399      (روستایی, شهری, کل)\r\n               1400      (روستایی, شهری, کل)\r\n               1401      (روستایی, شهری, کل)\r\n               1402      (روستایی, شهری, کل)\r\n               1403      (روستایی, شهری, کل)\r\n26             1394      (روستایی, شهری, کل)\r\n               1395      (روستایی, شهری, کل)\r\n               1396      (روستایی, شهری, کل)\r\n               1397      (روستایی, شهری, کل)\r\n               1398      (روستایی, شهری, کل)\r\n               1399      (روستایی, شهری, کل)\r\n               1400      (روستایی, شهری, کل)\r\n               1401      (روستایی, شهری, کل)\r\n               1402      (روستایی, شهری, کل)\r\n               1403      (روستایی, شهری, کل)\r\n27             1394      (روستایی, شهری, کل)\r\n               1395      (روستایی, شهری, کل)\r\n               1396      (روستایی, شهری, کل)\r\n               1397      (روستایی, شهری, کل)\r\n               1398      (روستایی, شهری, کل)\r\n               1399      (روستایی, شهری, کل)\r\n               1400      (روستایی, شهری, کل)\r\n               1401      (روستایی, شهری, کل)\r\n               1402      (روستایی, شهری, کل)\r\n               1403      (روستایی, شهری, کل)\r\n28             1394      (روستایی, شهری, کل)\r\n               1395      (روستایی, شهری, کل)\r\n               1396      (روستایی, شهری, کل)\r\n               1397      (روستایی, شهری, کل)\r\n               1398      (روستایی, شهری, کل)\r\n               1399      (روستایی, شهری, کل)\r\n               1400      (روستایی, شهری, کل)\r\n               1401      (روستایی, شهری, کل)\r\n               1402      (روستایی, شهری, کل)\r\n               1403      (روستایی, شهری, کل)\r\n29             1394      (روستایی, شهری, کل)\r\n               1395      (روستایی, شهری, کل)\r\n               1396      (روستایی, شهری, کل)\r\n               1397      (روستایی, شهری, کل)\r\n               1398      (روستایی, شهری, کل)\r\n               1399      (روستایی, شهری, کل)\r\n               1400      (روستایی, شهری, کل)\r\n               1401      (روستایی, شهری, کل)\r\n               1402      (روستایی, شهری, کل)\r\n               1403      (روستایی, شهری, کل)\r\n30             1394      (روستایی, شهری, کل)\r\n               1395      (روستایی, شهری, کل)\r\n               1396      (روستایی, شهری, کل)\r\n               1397      (روستایی, شهری, کل)\r\n               1398      (روستایی, شهری, کل)\r\n               1399      (روستایی, شهری, کل)\r\n               1400      (روستایی, شهری, کل)\r\n               1401      (روستایی, شهری, کل)\r\n               1402      (روستایی, شهری, کل)\r\n               1403      (روستایی, شهری, کل)FATAL: incomplete province-year residence coverage.\r\n\r\n"
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": "======================================================\r\nRows classified as total rows: 960\r\nRows classified as top-level food rows: 960\r\n\r\nTotal-row table rows: 960; gross non-null: 960; net non-null: 960\r\nFood-row table rows: 960; group value non-null: 960\r\n\r\nDuplicate total keys (location_code, period, residence): 0\r\nDuplicate food keys  (location_code, period, residence): 0\r\nDistinct total keys: 960\r\nDistinct food keys:  960\r\n\r\nJoin result (food LEFT-outer totals, one_to_one):\r\n_merge\r\nboth          960\r\nleft_only       0\r\nright_only      0\r\nMatched rows: 960\r\n\r\nProvince rows: 930; national (IR) rows: 30\r\nResidence counts, province rows:\r\nresidence\r\nروستایی    310\r\nشهری       310\r\nکل         310\r\nProvince-years: 310 (expected 310)\r\nProvinces: 31 (expected 31)\r\nYears: ['1394', '1395', '1396', '1397', '1398', '1399', '1400', '1401', '1402', '1403']\r\n\r\nProvince-years without exactly one urban and one rural row: 0\r\nProvince-year coverage OK: exactly one urban + one rural row each, plus one combined (کل) row that is not used for the gap.\r\n\r\nProvince rows before residence filter: 930; after keeping urban+rural only: 620 (dropped 310 combined-residence rows).\r\n\r\n==============================================================================\r\n1b. VALUE VALIDATION\r\n==============================================================================\r\nMissing food values among matched rows: 0\r\nMissing gross totals among matched rows: 0\r\nNonpositive gross totals: 0\r\nNegative food values: 0\r\nShares outside 0-100%: 0\r\n\r\nShare summary (all matched province + national rows, %):\r\ncount    960.000000\r\nmean      30.819137\r\nstd        7.019731\r\nmin       14.625941\r\n25%       25.521559\r\n50%       30.051915\r\n75%       35.302545\r\nmax       55.762074\r\n\r\nGroups where gross > net: 948 of 960 (published gross retained as the primary denominator; see denominator_check.md).\r\nTraceback (most recent call last):\r\n  File \"C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py\", line 239, in <module>\r\n    prov_shares = prov_ur[[\"location_code\", \"location_name\", \"year\", \"residence\",\r\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\frame.py\", line 4384, in __getitem__\r\n    indexer = self.columns._get_indexer_strict(key, \"columns\")[1]\r\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6302, in _get_indexer_strict\r\n    self._raise_if_missing(keyarr, indexer, axis_name)\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6355, in _raise_if_missing\r\n    raise KeyError(f\"{not_found} not in index\")\r\nKeyError: \"['location_name', 'year', 'share_pct'] not in index\"\r\n"
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": "==============================================================\r\nRows classified as total rows: 960\r\nRows classified as top-level food rows: 960\r\n\r\nTotal-row table rows: 960; gross non-null: 960; net non-null: 960\r\nFood-row table rows: 960; group value non-null: 960\r\n\r\nDuplicate total keys (location_code, period, residence): 0\r\nDuplicate food keys  (location_code, period, residence): 0\r\nDistinct total keys: 960\r\nDistinct food keys:  960\r\n\r\nJoin result (food LEFT-outer totals, one_to_one):\r\n_merge\r\nboth          960\r\nleft_only       0\r\nright_only      0\r\nMatched rows: 960\r\n\r\nProvince rows: 930; national (IR) rows: 30\r\nResidence counts, province rows:\r\nresidence\r\nروستایی    310\r\nشهری       310\r\nکل         310\r\nProvince-years: 310 (expected 310)\r\nProvinces: 31 (expected 31)\r\nYears: ['1394', '1395', '1396', '1397', '1398', '1399', '1400', '1401', '1402', '1403']\r\n\r\nProvince-years without exactly one urban and one rural row: 0\r\nProvince-year coverage OK: exactly one urban + one rural row each, plus one combined (کل) row that is not used for the gap.\r\n\r\n==============================================================================\r\n1b. VALUE VALIDATION\r\n==============================================================================\r\nMissing food values among matched rows: 0\r\nMissing gross totals among matched rows: 0\r\nNonpositive gross totals: 0\r\nNegative food values: 0\r\nShares outside 0-100%: 0\r\n\r\nShare summary (all matched province + national rows, %):\r\ncount    960.000000\r\nmean      30.819137\r\nstd        7.019731\r\nmin       14.625941\r\n25%       25.521559\r\n50%       30.051915\r\n75%       35.302545\r\nmax       55.762074\r\n\r\nGroups where gross > net: 948 of 960 (published gross retained as the primary denominator; see denominator_check.md).\r\n\r\nProvince rows before residence filter: 930; after keeping urban+rural only: 620 (dropped 310 combined-residence rows).\r\nTraceback (most recent call last):\r\n  File \"C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py\", line 239, in <module>\r\n    prov_shares = prov_ur[[\"location_code\", \"location_name\", \"year\", \"residence\",\r\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\frame.py\", line 4384, in __getitem__\r\n    indexer = self.columns._get_indexer_strict(key, \"columns\")[1]\r\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6302, in _get_indexer_strict\r\n    self._raise_if_missing(keyarr, indexer, axis_name)\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6355, in _raise_if_missing\r\n    raise KeyError(f\"{not_found} not in index\")\r\nKeyError: \"['location_name', 'share_pct'] not in index\"\r\n"
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": "=============\r\nRows classified as total rows: 960\r\nRows classified as top-level food rows: 960\r\n\r\nTotal-row table rows: 960; gross non-null: 960; net non-null: 960\r\nFood-row table rows: 960; group value non-null: 960\r\n\r\nDuplicate total keys (location_code, period, residence): 0\r\nDuplicate food keys  (location_code, period, residence): 0\r\nDistinct total keys: 960\r\nDistinct food keys:  960\r\n\r\nJoin result (food LEFT-outer totals, one_to_one):\r\n_merge\r\nboth          960\r\nleft_only       0\r\nright_only      0\r\n\r\nRows where food-side and total-side province names disagree: 0\r\nMatched rows: 960\r\n\r\nProvince rows: 930; national (IR) rows: 30\r\nResidence counts, province rows:\r\nresidence\r\nروستایی    310\r\nشهری       310\r\nکل         310\r\nProvince-years: 310 (expected 310)\r\nProvinces: 31 (expected 31)\r\nYears: ['1394', '1395', '1396', '1397', '1398', '1399', '1400', '1401', '1402', '1403']\r\n\r\nProvince-years without exactly one urban and one rural row: 0\r\nProvince-year coverage OK: exactly one urban + one rural row each, plus one combined (کل) row that is not used for the gap.\r\n\r\n==============================================================================\r\n1b. VALUE VALIDATION\r\n==============================================================================\r\nMissing food values among matched rows: 0\r\nMissing gross totals among matched rows: 0\r\nNonpositive gross totals: 0\r\nNegative food values: 0\r\nShares outside 0-100%: 0\r\n\r\nShare summary (all matched province + national rows, %):\r\ncount    960.000000\r\nmean      30.819137\r\nstd        7.019731\r\nmin       14.625941\r\n25%       25.521559\r\n50%       30.051915\r\n75%       35.302545\r\nmax       55.762074\r\n\r\nGroups where gross > net: 948 of 960 (published gross retained as the primary denominator; see denominator_check.md).\r\n\r\nProvince rows before residence filter: 930; after keeping urban+rural only: 620 (dropped 310 combined-residence rows).\r\nTraceback (most recent call last):\r\n  File \"C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py\", line 247, in <module>\r\n    prov_shares = prov_ur[[\"location_code\", \"location_name\", \"year\", \"residence\",\r\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\frame.py\", line 4384, in __getitem__\r\n    indexer = self.columns._get_indexer_strict(key, \"columns\")[1]\r\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6302, in _get_indexer_strict\r\n    self._raise_if_missing(keyarr, indexer, axis_name)\r\n  File \"C:\\Users\\atila\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6355, in _raise_if_missing\r\n    raise KeyError(f\"{not_found} not in index\")\r\nKeyError: \"['share_pct'] not in index\"\r\n"
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": "        37.016236        22.028731\r\n 1395 14.326409        35.941070        21.614661\r\n 1396 13.485655        34.873104        21.387449\r\n 1397 13.017292        34.788504        21.771211\r\n 1398 14.038124        36.658781        22.620657\r\n 1399 13.374310        37.615704        24.241394\r\n 1400 12.826302        37.644564        24.818262\r\n 1401 13.542417        39.135578        25.593161\r\n 1402 14.023327        36.990444        22.967117\r\n 1403 13.506110        35.242063        21.735952\r\n\r\nWrote results\\autonomous\\national_context.csv\r\nNational series is reported only as context; it is not part of the 31-province test.\r\n\r\n==============================================================================\r\n4. SINGLE-YEAR ENDPOINT SENSITIVITY (1394 vs 1403)\r\n==============================================================================\r\nEndpoint 1394 rows: 31; endpoint 1403 rows: 31\r\n\r\nWrote results\\autonomous\\endpoint_province_changes.csv (31 rows)\r\n\r\ncomparison                                   single_year_endpoints_1394_vs_1403\r\nprovinces                                                                    31\r\nwidened                                                                      12\r\nnarrowed                                                                     19\r\nunchanged                                                                     0\r\nmedian_change_pp                                                      -0.743925\r\nq1_change_pp                                                          -2.451407\r\nq3_change_pp                                                           0.937237\r\niqr_change_pp                                                          3.388644\r\nmin_change_pp                                                        -13.385697\r\nmax_change_pp                                                          6.524261\r\nmean_change_pp                                                        -1.233227\r\nmajority_threshold                                                           16\r\nmajority_widening_supported                                               False\r\nquantile_method              linear (Hyndman-Fan type 7, numpy method='linear')\r\nzero_counts_as                                             separate (unchanged)\r\n\r\nWidened: 12, narrowed: 19, unchanged: 0\r\nMedian change: -0.743925 pp; IQR: [-2.451407, 0.937237] pp\r\n\r\nDirection agreement between primary and endpoint comparison: 23 of 31 provinces\r\n\r\nNet-denominator sensitivity: SKIPPED. The file supplies only the gross-compatible food line; dividing it by net total expenditure would mix definitions (see denominator_check.md). The gross denominator is kept for both comparisons.\r\n\r\n==============================================================================\r\n5. WRITE CHOICES, ISSUES AND LOG\r\n==============================================================================\r\nWrote results\\autonomous\\choices.md\r\nWrote results\\autonomous\\issues.md\r\nWrote results\\autonomous\\analysis_log.txt\r\n\r\nDONE.\r\n"
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\province_changes.csv",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\primary_summary.csv",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": "        37.016236        22.028731\r\n 1395 14.326409        35.941070        21.614661\r\n 1396 13.485655        34.873104        21.387449\r\n 1397 13.017292        34.788504        21.771211\r\n 1398 14.038124        36.658781        22.620657\r\n 1399 13.374310        37.615704        24.241394\r\n 1400 12.826302        37.644564        24.818262\r\n 1401 13.542417        39.135578        25.593161\r\n 1402 14.023327        36.990444        22.967117\r\n 1403 13.506110        35.242063        21.735952\r\n\r\nWrote results\\autonomous\\national_context.csv\r\nNational series is reported only as context; it is not part of the 31-province test.\r\n\r\n==============================================================================\r\n4. SINGLE-YEAR ENDPOINT SENSITIVITY (1394 vs 1403)\r\n==============================================================================\r\nEndpoint 1394 rows: 31; endpoint 1403 rows: 31\r\n\r\nWrote results\\autonomous\\endpoint_province_changes.csv (31 rows)\r\n\r\ncomparison                                   single_year_endpoints_1394_vs_1403\r\nprovinces                                                                    31\r\nwidened                                                                      12\r\nnarrowed                                                                     19\r\nunchanged                                                                     0\r\nmedian_change_pp                                                      -0.743925\r\nq1_change_pp                                                          -2.451407\r\nq3_change_pp                                                           0.937237\r\niqr_change_pp                                                          3.388644\r\nmin_change_pp                                                        -13.385697\r\nmax_change_pp                                                          6.524261\r\nmean_change_pp                                                        -1.233227\r\nmajority_threshold                                                           16\r\nmajority_widening_supported                                               False\r\nquantile_method              linear (Hyndman-Fan type 7, numpy method='linear')\r\nzero_counts_as                                             separate (unchanged)\r\n\r\nWidened: 12, narrowed: 19, unchanged: 0\r\nMedian change: -0.743925 pp; IQR: [-2.451407, 0.937237] pp\r\n\r\nDirection agreement between primary and endpoint comparison: 23 of 31 provinces\r\n\r\nNet-denominator sensitivity: SKIPPED. The file supplies only the gross-compatible food line; dividing it by net total expenditure would mix definitions (see denominator_check.md). The gross denominator is kept for both comparisons.\r\n\r\n==============================================================================\r\n5. WRITE CHOICES, ISSUES AND LOG\r\n==============================================================================\r\nWrote results\\autonomous\\choices.md\r\nWrote results\\autonomous\\issues.md\r\nWrote results\\autonomous\\analysis_log.txt\r\n\r\nDONE.\r\n"
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\endpoint_province_changes.csv",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\annual_provincial_summary.csv",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\national_context.csv",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\annual_median_gap_iqr.png",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\issues.md",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\choices.md",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\endpoint_summary.csv",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\src\\01_autonomous_analysis.py",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "command": "python src/01_autonomous_analysis.py",
+      "path": null,
+      "error": null,
+      "output_tail": "        37.016236        22.028731\r\n 1395 14.326409        35.941070        21.614661\r\n 1396 13.485655        34.873104        21.387449\r\n 1397 13.017292        34.788504        21.771211\r\n 1398 14.038124        36.658781        22.620657\r\n 1399 13.374310        37.615704        24.241394\r\n 1400 12.826302        37.644564        24.818262\r\n 1401 13.542417        39.135578        25.593161\r\n 1402 14.023327        36.990444        22.967117\r\n 1403 13.506110        35.242063        21.735952\r\n\r\nWrote results\\autonomous\\national_context.csv\r\nNational series is reported only as context; it is not part of the 31-province test.\r\n\r\n==============================================================================\r\n4. SINGLE-YEAR ENDPOINT SENSITIVITY (1394 vs 1403)\r\n==============================================================================\r\nEndpoint 1394 rows: 31; endpoint 1403 rows: 31\r\n\r\nWrote results\\autonomous\\endpoint_province_changes.csv (31 rows)\r\n\r\ncomparison                                   single_year_endpoints_1394_vs_1403\r\nprovinces                                                                    31\r\nwidened                                                                      12\r\nnarrowed                                                                     19\r\nunchanged                                                                     0\r\nmedian_change_pp                                                      -0.743925\r\nq1_change_pp                                                          -2.451407\r\nq3_change_pp                                                           0.937237\r\niqr_change_pp                                                          3.388644\r\nmin_change_pp                                                        -13.385697\r\nmax_change_pp                                                          6.524261\r\nmean_change_pp                                                        -1.233227\r\nmajority_threshold                                                           16\r\nmajority_widening_supported                                               False\r\nquantile_method              linear (Hyndman-Fan type 7, numpy method='linear')\r\nzero_counts_as                                             separate (unchanged)\r\n\r\nWidened: 12, narrowed: 19, unchanged: 0\r\nMedian change: -0.743925 pp; IQR: [-2.451407, 0.937237] pp\r\n\r\nDirection agreement between primary and endpoint comparison: 23 of 31 provinces\r\n\r\nNet-denominator sensitivity: SKIPPED. The file supplies only the gross-compatible food line; dividing it by net total expenditure would mix definitions (see denominator_check.md). The gross denominator is kept for both comparisons.\r\n\r\n==============================================================================\r\n5. WRITE CHOICES, ISSUES AND LOG\r\n==============================================================================\r\nWrote results\\autonomous\\choices.md\r\nWrote results\\autonomous\\issues.md\r\nWrote results\\autonomous\\analysis_log.txt\r\n\r\nDONE.\r\n"
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\data\\derived\\autonomous",
+      "error": null,
+      "output_tail": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "command": null,
+      "path": "C:\\Users\\atila\\Documents\\Codex\\2026-12-04\\ind\\work\\autonomous_run\\results\\autonomous\\annual_median_gap_iqr.png",
+      "error": null,
+      "output_tail": null
+    }
+  ]
+}

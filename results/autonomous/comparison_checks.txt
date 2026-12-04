@@ -1,0 +1,25 @@
+province_changes.csv: 31 matched keys
+  early_gap_pp: largest absolute difference 0
+  late_gap_pp: largest absolute difference 0
+  change_pp: largest absolute difference 0
+  direction: 0 differences
+  guided: widened/narrowed/unchanged=(12, 19, 0); Q1/median/Q3=-1.2245346814, -0.371470250066, 1.83458186193
+  autonomous: widened/narrowed/unchanged=(12, 19, 0); Q1/median/Q3=-1.2245346814, -0.371470250066, 1.83458186193
+endpoint_province_changes.csv: 31 matched keys
+  early_gap_pp: largest absolute difference 0
+  late_gap_pp: largest absolute difference 0
+  change_pp: largest absolute difference 0
+  direction: 0 differences
+  guided: widened/narrowed/unchanged=(12, 19, 0); Q1/median/Q3=-2.45140738227, -0.743925156783, 0.937236604795
+  autonomous: widened/narrowed/unchanged=(12, 19, 0); Q1/median/Q3=-2.45140738227, -0.743925156783, 0.937236604795
+annual_provincial_summary.csv: 10 matched keys
+  provinces: largest absolute difference 0
+  q1_gap_pp: largest absolute difference 0
+  median_gap_pp: largest absolute difference 0
+  q3_gap_pp: largest absolute difference 0
+national_context.csv: 10 matched keys
+  gap_pp: largest absolute difference 0
+Provincial annual gaps: 310 matched keys
+  urban_share_pct: largest absolute difference 0
+  rural_share_pct: largest absolute difference 0
+  gap_pp: largest absolute difference 0
